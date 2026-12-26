@@ -17,7 +17,8 @@ cp .env.example .env   # then edit
 npm run dev
 ```
 
-Everything in `.env` has a working default except `JWT_SECRET`. `REDIS_URL` may
+Everything in `.env` has a working default except `JWT_SECRET`, `AUTH_EMAIL` and
+`AUTH_PASSWORD` (the one login). `REDIS_URL` may
 be left empty — the cache falls back to an in-process map.
 
 ## Endpoints
@@ -29,6 +30,7 @@ be left empty — the cache falls back to an in-process map.
 | GET | `/auth/me` | Bearer |
 | GET | `/tickers?q=` | Bearer |
 | GET | `/chart?symbol=&interval=&limit=` | Bearer |
+| GET | `/live?symbol=&interval=` | Bearer |
 
 ### `GET /chart`
 
@@ -59,6 +61,13 @@ accepted as aliases.
 
 `time` is Unix **seconds**, UTC, strictly ascending and unique — the format
 lightweight-charts expects.
+
+### `GET /live`
+
+The forming bar (`bar`) and the last few closed ones (`closed`, oldest first),
+from the same shared upstream streams as the `/stream` WebSocket. The site polls
+this because Hostinger web hosting refuses incoming WebSockets. The first call
+for a symbol returns `state: "connecting"` and no bar.
 
 Errors are `{ error, code }`. Unknown symbols and bad intervals return `400`;
 provider problems return `502`/`504`.

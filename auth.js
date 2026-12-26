@@ -1,6 +1,9 @@
+const { randomBytes } = require('crypto');
 const jwt = require('jsonwebtoken');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+// The fallback is random, not a constant: this repository is public, and a known secret would let anyone sign a login.
+const JWT_SECRET = process.env.JWT_SECRET || randomBytes(32).toString('hex');
+if (!process.env.JWT_SECRET) console.warn('[auth] JWT_SECRET is not set; every restart will log everyone out');
 const JWT_EXPIRES_IN = '7d';
 
 function signToken(user) {

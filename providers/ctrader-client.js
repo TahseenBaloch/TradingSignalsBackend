@@ -2,6 +2,7 @@
 // stream. cTrader is connection-oriented - no REST - so auth, heartbeats, reconnects, token refresh and the
 // historical-request rate limit all live here, and callers just await request() or listen for spot ticks.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const WebSocket = require('ws');
 const { httpError } = require('../http-error');
@@ -11,7 +12,10 @@ const URL_ = process.env.CTRADER_WS_URL || `wss://${LIVE ? 'live' : 'demo'}.ctra
 const CLIENT_ID = process.env.CTRADER_CLIENT_ID || '';
 const CLIENT_SECRET = process.env.CTRADER_CLIENT_SECRET || '';
 // Refresh tokens rotate on every refresh, so the newest pair is persisted here rather than only living in memory.
-const TOKEN_FILE = path.resolve(process.env.CTRADER_TOKEN_FILE || path.join(__dirname, '..', '.ctrader-tokens.json'));
+// A leading ~ is the home folder, which survives hosts that replace the app folder on every deploy.
+const TOKEN_FILE = path.resolve(
+  (process.env.CTRADER_TOKEN_FILE || path.join(__dirname, '..', '.ctrader-tokens.json')).replace(/^~(?=\/)/, os.homedir())
+);
 const TIMEOUT_MS = Number(process.env.PROVIDER_TIMEOUT_MS) || 8000;
 
 // Payload types from Spotware's OpenApiModelMessages.proto / OpenApiCommonModelMessages.proto.

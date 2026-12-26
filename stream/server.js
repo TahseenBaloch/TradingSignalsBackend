@@ -220,4 +220,4 @@ function close() {
   for (const source of new Set(Object.values(STREAMS_BY_PROVIDER))) source.closeAll();
 }
 
-module.exports = { attach, close, PATH };
+module.exports = { attach, close, PATH, STREAMS_BY_PROVIDER };

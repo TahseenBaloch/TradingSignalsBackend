@@ -7,6 +7,7 @@ const { signToken, requireAuth } = require('./auth');
 const { searchTickers } = require('./symbols');
 const { getChart } = require('./chart-service');
 const { getFlow } = require('./flow-service');
+const { getLive } = require('./live-service');
 const stream = require('./stream/server');
 const oanda = require('./providers/oanda');
 const ctraderClient = require('./providers/ctrader-client');
@@ -17,6 +18,12 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
+
+// Everything here is per-user or live, and the host puts a CDN in front.
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
@@ -67,9 +74,14 @@ app.get('/flow', requireAuth, async (req, res, next) => {
   }
 });
 
+// Latest bars from the live stream, polled by the site because its host refuses incoming WebSockets.
+app.get('/live', requireAuth, (req, res) => {
+  const { symbol, interval } = req.query;
+  res.json(getLive({ symbol, interval }));
+});
+
 // A WebSocket cannot carry an Authorization header, so a bearer token is exchanged for a short-lived ticket.
 app.post('/stream/ticket', requireAuth, (req, res) => {
-  res.set('Cache-Control', 'no-store');
   res.json(tickets.issue(req.user));
 });
 
